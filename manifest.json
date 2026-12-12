@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Hireflix AI Assistant",
+  "version": "1.0.0",
+  "description": "Автоматически отвечает на вопросы интервью Hireflix с помощью ChatGPT",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*.hireflix.com/*",
+    "https://api.openai.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Hireflix AI Assistant"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.hireflix.com/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon.svg",
+    "48": "icons/icon.svg",
+    "128": "icons/icon.svg"
+  }
+}
