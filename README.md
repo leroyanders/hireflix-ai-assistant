@@ -1,60 +1,76 @@
 # Hireflix AI Assistant
 
-Chrome-расширение, которое автоматически находит вопросы на странице Hireflix и показывает AI-подсказки прямо под ними с помощью ChatGPT.
+A Chrome extension that automatically detects interview questions on [Hireflix](https://hireflix.com) and displays ChatGPT-generated answers directly below each question.
 
-## Установка (unpacked)
+![Chrome MV3](https://img.shields.io/badge/Chrome-MV3-4285F4?logo=googlechrome&logoColor=white)
+![OpenAI](https://img.shields.io/badge/OpenAI-ChatGPT-10a37f?logo=openai&logoColor=white)
 
-1. Открой Chrome → `chrome://extensions/`
-2. Включи **Режим разработчика** (правый верхний угол)
-3. Нажми **«Загрузить распакованное»**
-4. Выбери папку `hireflix-extension/`
+## Features
 
-## Настройка
+- Finds questions automatically — watches the DOM via `MutationObserver` (works with Hireflix's SPA navigation)
+- Injects a styled answer block right below each question
+- One-click **Copy** button for each answer
+- Collapsible answer panels (stay out of the way if you don't need them)
+- Configurable model, language, and API key via the popup
 
-1. Нажми на иконку расширения в тулбаре Chrome
-2. Введи **OpenAI API Key** (начинается с `sk-`)
-   - Получить ключ: https://platform.openai.com/api-keys
-3. Выбери модель:
-   - `gpt-4o-mini` — быстрая и дешёвая (рекомендуется)
-   - `gpt-4o` — умнее, но дороже
-4. Выбери язык ответов
-5. Нажми **«Сохранить»**
+## Installation
 
-## Как работает
+> No web store listing — load it unpacked in developer mode.
 
-- Расширение запускается только на `*.hireflix.com`
-- Следит за DOM через `MutationObserver` (Hireflix — SPA)
-- Находит текст вопроса несколькими способами: по CSS-классам, тегам h1/h2, по знаку `?`
-- Отправляет вопрос в OpenAI Chat API
-- Вставляет фиолетовый блок с ответом сразу после вопроса
-- Кнопка «Копировать» — скопировать ответ в буфер
+1. Download or clone this repo
+2. Open Chrome → `chrome://extensions/`
+3. Enable **Developer mode** (top-right toggle)
+4. Click **Load unpacked** and select the `hireflix-extension/` folder
+5. The ✦ icon will appear in your toolbar
 
-## Структура
+## Setup
+
+1. Click the ✦ toolbar icon
+2. Paste your **OpenAI API key** (`sk-…`)
+   - Get one at [platform.openai.com/api-keys](https://platform.openai.com/api-keys)
+3. Choose a model and answer language
+4. Click **Save**
+
+## Models
+
+| Model | Speed | Cost per question |
+|---|---|---|
+| `gpt-4o-mini` | Fast | ~$0.0001 |
+| `gpt-4o` | Smart | ~$0.002 |
+| `gpt-3.5-turbo` | Fastest | ~$0.00005 |
+
+`gpt-4o-mini` is recommended — cheap and accurate enough for interview answers.
+
+## How it works
+
+1. The content script runs on every `*.hireflix.com` page
+2. It scans for question elements using 15+ CSS selectors and a `?` fallback heuristic
+3. Each new question text is sent to the OpenAI Chat Completions API
+4. The response is rendered in an animated block inserted after the question element
+
+## File structure
 
 ```
 hireflix-extension/
-├── manifest.json   # Манифест MV3
-├── content.js      # Content script — основная логика
-├── styles.css      # Стили блоков с ответами
-├── popup.html      # UI настроек
-├── popup.js        # Логика настроек
+├── manifest.json   # Chrome MV3 manifest
+├── content.js      # DOM scanner + OpenAI API calls
+├── styles.css      # Answer block styles
+├── popup.html      # Settings UI
+├── popup.js        # Settings logic
 └── icons/
     └── icon.svg
 ```
 
-## Стоимость
-
-| Модель | ~цена за 1 вопрос |
-|---|---|
-| gpt-4o-mini | ~$0.0001 |
-| gpt-4o | ~$0.002 |
-
 ## Troubleshooting
 
-**Ответы не появляются** — убедись, что ключ введён и расширение включено в popup.
+**Answers don't appear** — open the popup and confirm the extension is enabled and your API key is saved.
 
-**Ошибка 401** — неверный ключ OpenAI.
+**Error 401** — invalid OpenAI key.
 
-**Ошибка 429** — превышен лимит запросов, подожди немного.
+**Error 429** — rate limit hit; wait a moment and reload.
 
-**Не находит вопрос** — Hireflix мог поменять DOM. Открой DevTools, найди элемент с текстом вопроса и добавь его CSS-класс в массив `QUESTION_SELECTORS` в `content.js`.
+**Question not detected** — Hireflix may have updated their DOM. Open DevTools, inspect the question element, and add its CSS class to the `QUESTION_SELECTORS` array in `content.js`.
+
+## License
+
+MIT
